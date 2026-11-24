@@ -90,4 +90,27 @@ public class Simulacion {
     public void setFuenteNombre(String fuenteNombre) { this.fuenteNombre = fuenteNombre; }
 
 
+    // IDs de componentes del catálogo (usados por gRPC)
+    private String cpuId;
+    private String gpuId;
+    private String motherboardId;
+    private String ramId;
+    private String psuId;
+
+    public String getCpuId() { return cpuId; }
+    public void setCpuId(String cpuId) { this.cpuId = cpuId; }
+
+    public String getGpuId() { return gpuId; }
+    public void setGpuId(String gpuId) { this.gpuId = gpuId; }
+
+    public String getMotherboardId() { return motherboardId; }
+    public void setMotherboardId(String motherboardId) { this.motherboardId = motherboardId; }
+
+    public String getRamId() { return ramId; }
+    public void setRamId(String ramId) { this.ramId = ramId; }
+
+    public String getPsuId() { return psuId; }
+    public void setPsuId(String psuId) { this.psuId = psuId; }
+
+
 }
