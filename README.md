@@ -12,8 +12,8 @@ Microservicio core de **HardwareGuru** (Repositorio 1). Ejecuta la lógica matem
 * **Framework:** Spring Boot 4.1.2 (Spring Web + Spring Data JPA / Hibernate)
 * **Comunicación gRPC:** `net.devh:grpc-server-spring-boot-starter` (`3.1.0.RELEASE`)
 * **Base de Datos:** PostgreSQL (`hardwareguru_sim`)
-* **Build y Cobertura:** Maven + JaCoCo (`0.8.11`)
-* **Contenedores:** Docker / Docker Compose
+* **Testing y Cobertura:** JUnit 5 + Mockito + JaCoCo (`0.8.11`)
+* **Build, Contenedores y CI/CD:** Maven, Docker (multi-stage), Docker Compose y GitHub Actions
 
 ---
 
@@ -122,37 +122,76 @@ spring.jpa.hibernate.ddl-auto=update
 
 ---
 
-## 8. Estructura del Proyecto
+## 8. Tests, Cobertura, Docker y CI/CD
+
+### Pruebas Unitarias y Cobertura (JaCoCo)
+Las pruebas unitarias (`SimulatorServiceImplTest` y `SimulatorControllerTest`) corren de forma aislada con **JUnit 5 + Mockito** sin requerir una base de datos activa:
+
+```bash
+# Windows
+.\mvnw.cmd clean test
+
+# Linux / macOS
+./mvnw clean test
+```
+
+* **Cobertura actual:** **90%** en instrucciones y **74%** en ramas (superando el umbral mínimo del 60%).
+* **Reporte HTML:** Se genera automáticamente en `target/site/jacoco/index.html`.
+
+### Construcción de Imagen Docker
+El `Dockerfile` utiliza un build *multi-stage* (`maven:3.9.9-eclipse-temurin-17` → `eclipse-temurin:17-jre-alpine`) que compila automáticamente `simulator.proto` y empaqueta el JAR final exponiendo los puertos `8081` y `9090`:
+
+```bash
+docker build -t hardwareguru-simulador:latest .
+```
+
+### Pipeline CI/CD (GitHub Actions)
+Definido en `.github/workflows/ci.yml`. En cada `push` o `pull_request` hacia `main`, `master` o `develop`, el pipeline configura Java 17, ejecuta `./mvnw clean test` (generando el reporte JaCoCo) y valida la construcción de la imagen Docker.
+
+---
+
+## 9. Estructura del Proyecto
 
 ```text
 hardwareguru-simulador/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                                   # Pipeline CI/CD (tests + Docker build)
 ├── src/
-│   └── main/
-│       ├── java/com/hardwareguru/simulator/
-│       │   ├── SimulatorApplication.java          # Punto de entrada Spring Boot
-│       │   ├── controller/
-│       │   │   └── SimulatorController.java       # Endpoints REST (:8081)
-│       │   ├── dto/
-│       │   │   ├── GuardarBuildRequest.java       # DTO REST para guardar builds
-│       │   │   └── SimulacionRestRequest.java     # DTO REST para simulaciones
-│       │   ├── model/
-│       │   │   └── Simulacion.java                # Entidad JPA (tabla simulaciones)
-│       │   ├── repository/
-│       │   │   └── SimulacionRepository.java      # Repositorio Spring Data JPA
-│       │   └── service/
-│       │       └── SimulatorServiceImpl.java      # Servicio gRPC (:9090) y algoritmos
-│       ├── proto/
-│       │   └── simulator.proto                    # Contrato gRPC (4 RPCs)
-│       └── resources/
-│           └── application.properties             # Configuración de puertos y BD
-├── docker-compose.yml                             # PostgreSQL local (hg_postgres)
-├── pom.xml                                        # Dependencias, Protobuf y JaCoCo
+│   ├── main/
+│   │   ├── java/com/hardwareguru/simulator/
+│   │   │   ├── SimulatorApplication.java            # Punto de entrada Spring Boot
+│   │   │   ├── controller/
+│   │   │   │   └── SimulatorController.java         # Endpoints REST (:8081)
+│   │   │   ├── dto/
+│   │   │   │   ├── GuardarBuildRequest.java         # DTO REST para guardar builds
+│   │   │   │   └── SimulacionRestRequest.java       # DTO REST para simulaciones
+│   │   │   ├── model/
+│   │   │   │   └── Simulacion.java                  # Entidad JPA (tabla simulaciones)
+│   │   │   ├── repository/
+│   │   │   │   └── SimulacionRepository.java        # Repositorio Spring Data JPA
+│   │   │   └── service/
+│   │   │       └── SimulatorServiceImpl.java        # Servicio gRPC (:9090) y algoritmos
+│   │   ├── proto/
+│   │   │   └── simulator.proto                      # Contrato gRPC (4 RPCs)
+│   │   └── resources/
+│   │       └── application.properties               # Configuración de puertos y BD
+│   └── test/
+│       └── java/com/hardwareguru/simulator/
+│           ├── controller/
+│           │   └── SimulatorControllerTest.java     # Tests unitarios REST
+│           └── service/
+│               └── SimulatorServiceImplTest.java    # Tests unitarios gRPC y lógica
+├── .dockerignore
+├── Dockerfile                                       # Imagen multi-stage Java 17
+├── docker-compose.yml                               # PostgreSQL local (hg_postgres)
+├── pom.xml                                          # Dependencias, Protobuf y JaCoCo
 └── README.md
 ```
 
 ---
 
-## 9. Checklist de Avance
+## 10. Checklist de Avance
 
 * [x] Inicializar Spring Boot con JPA y PostgreSQL.
 * [x] Configurar plugins de compilación gRPC (`protobuf-maven-plugin`) en `pom.xml`.
@@ -161,6 +200,6 @@ hardwareguru-simulador/
 * [x] Configurar entidad `Simulacion` (IDs + nombres + métricas) y `SimulacionRepository`.
 * [x] Implementar endpoints REST complementarios en `SimulatorController` (`:8081`).
 * [x] Levantar base de datos aislada vía Docker Compose.
-* [ ] Implementar tests unitarios y de integración (JUnit 5 / Mockito) para alcanzar `>= 60%` de cobertura con JaCoCo.
-* [ ] Crear `Dockerfile` y `.dockerignore`.
-* [ ] Configurar pipeline CI/CD (GitHub Actions).
+* [x] Implementar tests unitarios (JUnit 5 / Mockito) superando el 60% de cobertura con JaCoCo (90% instrucciones / 74% ramas).
+* [x] Crear `Dockerfile` (multi-stage) y `.dockerignore`.
+* [x] Configurar pipeline CI/CD (GitHub Actions).
