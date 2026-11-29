@@ -24,7 +24,6 @@ public class SimulatorController {
     @PostMapping("/calcular")
     public Map<String, Object> calcularRendimientoREST(@RequestBody SimulacionRestRequest request) {
         
-        String userId = request.getUserId();
         int cpuWatts = request.getCpuTdpWatts();
         int gpuWatts = request.getGpuTdpWatts();
         int cpuScore = request.getCpuBenchmarkScore();
@@ -62,25 +61,7 @@ public class SimulatorController {
             motivo = "Tienes un cuello de botella del " + cuelloBotella + "% causado por tu " + componenteCulpable + ". No aprovecharás el 100% de tu hardware en " + resolucion + ".";
         }
 
-        if (userId != null && !userId.isEmpty() && !userId.equals("0")) {
-            try {
-                Simulacion nuevaBuild = new Simulacion();
-                nuevaBuild.setUserId(userId);
-                nuevaBuild.setCpuTdpWatts(cpuWatts);
-                nuevaBuild.setGpuTdpWatts(gpuWatts);
-                nuevaBuild.setPsuWatts(psuWatts);
-                nuevaBuild.setResolucion(resolucion);
-                nuevaBuild.setConsumoTotalEstimado(consumoTotal);
-                nuevaBuild.setCuelloBotellaPorcentaje(cuelloBotella);
-                nuevaBuild.setEstadoRiesgo(estado);
-                
-                simulacionRepository.save(nuevaBuild);
-                System.out.println("✅ [REST] Build guardada en BD para el usuario: " + userId);
-            } catch (Exception e) {
-                System.err.println("❌ [REST] Error al guardar en base de datos: " + e.getMessage());
-            }
-        }
-
+        // La simulación REST es una operación de cálculo y no persiste una build.
         Map<String, Object> response = new HashMap<>();
         response.put("consumoTotalWatts", consumoTotal);
         response.put("cuelloBotellaPorcentaje", cuelloBotella);

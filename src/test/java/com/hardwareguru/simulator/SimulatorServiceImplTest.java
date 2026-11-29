@@ -32,7 +32,7 @@ class SimulatorServiceImplTest {
     // ==================== simularRendimiento ====================
 
     @Test
-    void simularRendimiento_optimo_guardaEnBdCuandoHayUserId() {
+    void simularRendimiento_optimo_noGuardaEnBdAunqueHayaUserId() {
         SimulacionRequest req = SimulacionRequest.newBuilder()
                 .setUserId("3")
                 .setCpuTdpWatts(65)
@@ -51,7 +51,7 @@ class SimulatorServiceImplTest {
         ArgumentCaptor<SimulacionResponse> captor = ArgumentCaptor.forClass(SimulacionResponse.class);
         verify(observer).onNext(captor.capture());
         verify(observer).onCompleted();
-        verify(simulacionRepository, times(1)).save(any(Simulacion.class));
+        verify(simulacionRepository, never()).save(any(Simulacion.class));
 
         SimulacionResponse res = captor.getValue();
         assertEquals(295, res.getConsumoTotalWatts()); // 65 + 180 + 50

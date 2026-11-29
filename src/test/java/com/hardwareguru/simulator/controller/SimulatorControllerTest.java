@@ -38,6 +38,7 @@ class SimulatorControllerTest {
 
         var res = simulatorController.calcularRendimientoREST(req);
         assertNotNull(res);
+        verify(simulacionRepository, never()).save(any(Simulacion.class));
     }
 
     @Test

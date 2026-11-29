@@ -28,7 +28,6 @@ public class SimulatorServiceImpl extends SimulatorServiceGrpc.SimulatorServiceI
 
     @Override
     public void simularRendimiento(SimulacionRequest request, StreamObserver<SimulacionResponse> responseObserver) {
-        String userId = request.getUserId();
         int cpuWatts = request.getCpuTdpWatts();
         int gpuWatts = request.getGpuTdpWatts();
         int cpuScore = request.getCpuBenchmarkScore();
@@ -89,26 +88,8 @@ public class SimulatorServiceImpl extends SimulatorServiceGrpc.SimulatorServiceI
             motivo = "Tienes un cuello de botella del " + cuelloBotella + "% causado por tu " + componenteCulpable + ". No aprovecharás el 100% de tu hardware en " + resolucion + ".";
         }
 
-        // Persistencia opcional si viene userId válido
-        if (userId != null && !userId.isBlank() && !userId.equals("0")) {
-            try {
-                Simulacion nuevaBuild = new Simulacion();
-                nuevaBuild.setUserId(userId);
-                nuevaBuild.setCpuTdpWatts(cpuWatts);
-                nuevaBuild.setGpuTdpWatts(gpuWatts);
-                nuevaBuild.setPsuWatts(psuWatts);
-                nuevaBuild.setResolucion(resolucion);
-                nuevaBuild.setConsumoTotalEstimado(consumoTotal);
-                nuevaBuild.setCuelloBotellaPorcentaje(cuelloBotella);
-                nuevaBuild.setEstadoRiesgo(estado);
-
-                simulacionRepository.save(nuevaBuild);
-                System.out.println("✅ [gRPC] Simulación guardada en BD para el usuario: " + userId);
-            } catch (Exception e) {
-                System.err.println("❌ [gRPC] Error al guardar simulación en BD: " + e.getMessage());
-            }
-        }
-
+        // La simulación es una operación de cálculo y no persiste una build.
+        // El guardado ocurre únicamente en GuardarBuild.
         SimulacionResponse response = SimulacionResponse.newBuilder()
                 .setConsumoTotalWatts(consumoTotal)
                 .setCuelloBotellaPorcentaje(cuelloBotella)
